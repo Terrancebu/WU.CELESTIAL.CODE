@@ -183,7 +183,7 @@ export function QianFlow() {
 
       {phase !== "result" && (
         out ? (
-          <QuotaExhausted resetLabel={quota.resetLabel} />
+          <QuotaExhausted resetLabel={quota.resetLabel} period="day" />
         ) : (
           <div className="mt-5 grid gap-2">
             {phase === "write" && !sessionId && <Turnstile onToken={onToken} />}
@@ -197,7 +197,7 @@ export function QianFlow() {
             )}
             {phase === "write" && !sessionId && (
               <p className="m-0 text-center text-sm text-muted">
-                {quota.status === "ready" && remaining !== undefined ? <>本月剩 <strong className="text-cinnabar">{remaining}</strong> 次免費求籤。擲到聖茭、看到籤詩才扣 1 次。</> : "正在查本月次數……"}
+                求籤免費，不用登入。拿到聖茭才算求到一支籤。
               </p>
             )}
             {(phase === "write" || phase === "jiao") && !motionOn && (

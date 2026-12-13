@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Feature } from "@/server/quota/store";
+import type { Feature, QuotaInfo } from "@/server/quota/store";
 
 export interface QuotaState {
   status: "loading" | "ready" | "error" | "offline";
-  features: Partial<Record<Feature, { remaining: number; limit: number }>>;
+  features: Partial<Record<Feature, QuotaInfo>>;
   resetLabel: string;
   reload: () => void;
 }
 
-/** 讀取本月剩餘次數（同時讓伺服器發出匿名裝置 cookie） */
+/** 讀取剩餘次數（同時讓伺服器發出匿名裝置 cookie） */
 export function useQuota(): QuotaState {
   const [state, setState] = useState<Omit<QuotaState, "reload">>({ status: "loading", features: {}, resetLabel: "" });
   const load = useCallback(async () => {

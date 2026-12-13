@@ -95,7 +95,7 @@ export function JiaobeiFlow() {
       {error && <Notice tone="error" title={error} />}
 
       {out ? (
-        <QuotaExhausted resetLabel={quota.resetLabel} />
+        <QuotaExhausted resetLabel={quota.resetLabel} period="day" />
       ) : (
         <div className="mt-5 grid gap-2">
           <Turnstile onToken={onToken} />
@@ -103,7 +103,7 @@ export function JiaobeiFlow() {
             {busy ? "擲茭中……" : result ? "再擲一次" : "擲茭"}
           </button>
           <p className="m-0 text-center text-sm text-muted">
-            {quota.status === "ready" && remaining !== undefined ? <>本月剩 <strong className="text-cinnabar">{remaining}</strong> 次免費擲茭，擲出結果才扣。</> : "正在查本月次數……"}
+            擲茭免費，一件事問一次就好。
           </p>
           <div className="flex justify-center"><RitualPrefsBar {...prefs} /></div>
         </div>

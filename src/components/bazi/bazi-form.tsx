@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Turnstile } from "@/components/turnstile";
 import { useQuota } from "@/components/use-quota";
 import { Notice, QuotaExhausted } from "@/components/states/notice";
+import { PRICE_SEN } from "@/lib/pricing";
 import { BIRTHPLACES } from "@/server/astro/birthplace";
 import type { BaziChart } from "@/server/astro/bazi";
 import type { ReadingSection } from "@/server/astro/bazi-reading";
@@ -121,7 +122,7 @@ export function BaziForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.code === "QUOTA_DEVICE" || data.code === "QUOTA_IP") setExhausted(true);
+        if (data.code === "QUOTA_DEVICE" || data.code === "QUOTA_IP" || data.code === "PAY_REQUIRED") setExhausted(true);
         else if (data.field) setErrors({ [data.field]: data.error, form: "有一欄要再看一下。" });
         else setErrors({ form: data.error ?? "出了點問題，你的次數沒有被扣。等一下再試。" });
         return;
@@ -153,7 +154,8 @@ export function BaziForm() {
   const legendCls = "mb-1 p-0 text-sm text-muted";
 
   const days = f.calendar === "lunar" ? 30 : 31;
-  const outOfQuota = exhausted || (quota.status === "ready" && remaining === 0);
+  const credits = quota.features.bazi?.credits ?? 0;
+  const outOfQuota = exhausted || (quota.status === "ready" && remaining === 0 && credits === 0);
 
   return (
     <>
@@ -271,12 +273,12 @@ export function BaziForm() {
         <p id={`${id}-privacy`} className="m-0 text-[13px] text-muted">你填的出生日期和時間不會存進資料庫，也不會出現在網址或分享圖裡。</p>
 
         {outOfQuota ? (
-          <QuotaExhausted resetLabel={quota.resetLabel} />
+          <QuotaExhausted resetLabel={quota.resetLabel} priceSen={quota.features.bazi?.priceSen ?? PRICE_SEN} shared />
         ) : (
           <>
             <Turnstile onToken={onToken} />
             <p className="m-0 text-sm" aria-live="polite">
-              {quota.status === "ready" && remaining !== undefined ? <>本月剩 <strong className="text-cinnabar">{remaining}</strong> 次免費排盤，看到結果才扣。</> : quota.status === "offline" ? "網路好像斷了，接上網才能排盤。" : "正在查本月次數……"}
+              {quota.status === "ready" && remaining !== undefined ? remaining > 0 ? <>八字和紫微合計，本月還有 <strong className="text-cinnabar">{remaining}</strong> 次免費，看到結果才扣。</> : <>已付款，還有 <strong className="text-cinnabar">{credits}</strong> 次可以看。</> : quota.status === "offline" ? "網路好像斷了，接上網才能排盤。" : "正在查本月次數……"}
             </p>
             <button type="submit" disabled={busy} className="btn-primary w-full">
               {busy ? "排盤中……" : "排盤"}

@@ -21,6 +21,10 @@ export const BaziIcon = (p: P) => (
 export const ZiweiIcon = (p: P) => (
   <svg {...base(p)}><rect x="3" y="3" width="22" height="22" /><rect x="9" y="9" width="10" height="10" /><path d="M3 9h6M3 19h6M19 9h6M19 19h6M9 3v6M19 3v6M9 19v6M19 19v6" /></svg>
 );
+/** 流年大運：一條起伏的時間線，上面標幾個節點 */
+export const LiunianIcon = (p: P) => (
+  <svg {...base(p)}><path d="M3 20c4 0 5-8 9-8s5 6 8 6 3-4 5-4" /><circle cx="7.5" cy="16" r="1.4" /><circle cx="16" cy="16.5" r="1.4" /><path d="M3 25h22M8 25v-2M14 25v-2M20 25v-2" /></svg>
+);
 export const DailyIcon = (p: P) => (
   <svg {...base(p)}><circle cx="14" cy="14" r="11" /><path d="M14 3v4M14 21v4M3 14h4M21 14h4" /><circle cx="14" cy="14" r="3" /></svg>
 );
@@ -46,6 +50,7 @@ export const CloseIcon = (p: P) => (
 export const FEATURE_ICONS = {
   bazi: BaziIcon,
   ziwei: ZiweiIcon,
+  liunian: LiunianIcon,
   daily: DailyIcon,
   qian: QianIcon,
   jiaobei: JiaobeiIcon,

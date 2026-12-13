@@ -17,7 +17,7 @@ export function InkLandscape({ className = "", wide = false }: { className?: str
       {wide ? (
         <>
           <g className="parallax-slow"><path className="ink-layer" style={{ animationDelay: "0ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkC-${k})`} d="M0 300 C120 220 220 150 330 200 C420 240 470 110 560 90 C650 70 700 190 800 180 C920 160 980 70 1100 60 C1220 50 1320 140 1440 120 V640 H0z" /></g>
-          <circle className="ink-layer" style={{ animationDelay: "300ms" }} cx="1330" cy="70" r="34" fill="#a8271d" opacity=".82" />
+          <circle className="ink-layer" style={{ animationDelay: "300ms" }} cx="1140" cy="62" r="30" fill="#a8271d" opacity=".82" />
           <path className="ink-layer" style={{ animationDelay: "250ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkB-${k})`} d="M0 420 C100 370 200 330 300 360 C400 390 470 300 580 320 C690 340 760 410 880 390 C1000 370 1080 290 1200 310 C1300 330 1380 370 1440 350 V640 H0z" />
           <path className="ink-layer" style={{ animationDelay: "500ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkA-${k})`} d="M0 560 C140 500 260 490 400 520 C540 550 640 490 780 500 C920 510 1040 540 1180 510 C1300 490 1380 500 1440 520 V640 H0z" />
           <g className="drift" fill="none" stroke="#b9a98c" strokeWidth="1.3" opacity=".7">

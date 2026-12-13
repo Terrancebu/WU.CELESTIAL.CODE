@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const { remaining } = await getRemaining(pool, "jiaobei", s);
     return withSubjectCookie(NextResponse.json({ jiao, jiaoText: JIAO_TEXT[jiao], readingId: r.readingId, remaining }), s);
   } catch (e) {
-    if (e instanceof QuotaExceededError) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "本月的免費次數用完了。"), s);
+    if (e instanceof QuotaExceededError) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "今天問得夠多了。這項免費，但每天有次數上限，明天再來吧。"), s);
     return withSubjectCookie(apiError(503, "DB_UNAVAILABLE", "系統打了個盹，你的次數沒有被扣。等一下再試。"), s);
   }
 }

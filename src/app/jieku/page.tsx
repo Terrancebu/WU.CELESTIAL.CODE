@@ -23,7 +23,7 @@ export default function JiekuPage() {
       </PageHead>
       {PREVIEW ? (
         <>
-          <PreviewNote>借庫帖的下載和次數計算還沒接上。</PreviewNote>
+          <PreviewNote>借庫帖的下載還沒接上。</PreviewNote>
           <Suspense fallback={null}><Game /></Suspense>
         </>
       ) : (

@@ -5,16 +5,18 @@ import { FEATURE_LIST, featureInfo, type FeatureInfo } from "@/lib/features";
 import { FEATURE_ICONS } from "@/components/icons";
 import { SectionHead } from "@/components/section-head";
 import { useQuota } from "@/components/use-quota";
+import { CHART_FREE_MONTHLY, PRICE_SEN, rm } from "@/lib/pricing";
 
 export function FeatureList() {
   const quota = useQuota();
   const badge = (f: FeatureInfo) => {
     if (!f.ready) return <span className="text-xs text-muted">準備中</span>;
-    if (!f.limited) return <span className="text-xs text-muted">免費</span>;
+    if (f.pricing === "free") return <span className="text-xs text-muted">免費</span>;
+    if (f.pricing === "paid") return <span className="text-xs text-muted">每次 {rm(PRICE_SEN)}</span>;
     const q = quota.features[f.key];
     if (quota.status === "loading") return <span className="text-xs text-muted">查次數中</span>;
-    if (!q) return <span className="text-xs text-muted">每月 2 次免費</span>;
-    return <span className={`text-xs ${q.remaining ? "text-cinnabar" : "text-muted"}`}>本月剩 {q.remaining} 次</span>;
+    if (!q) return <span className="text-xs text-muted">每月 {CHART_FREE_MONTHLY} 次免費</span>;
+    return <span className={`text-xs ${q.remaining ? "text-cinnabar" : "text-muted"}`}>{q.remaining ? `本月剩 ${q.remaining} 次免費` : `每次 ${rm(q.priceSen ?? PRICE_SEN)}`}</span>;
   };
 
   const qian = featureInfo("qian");
@@ -63,7 +65,7 @@ export function FeatureList() {
           次數暫時查不到。<button type="button" onClick={quota.reload} className="min-h-11 underline underline-offset-4">再試一次</button>
         </p>
       )}
-      {quota.status === "ready" && <p className="mt-2 text-[13px] text-muted">次數按這部手機計算，每月 1 號（吉隆坡時間）重新算。</p>}
+      {quota.status === "ready" && <p className="mt-2 text-[13px] text-muted">八字和紫微的免費次數按這部手機計算，每月 1 號（吉隆坡時間）重新算。</p>}
     </section>
   );
 }

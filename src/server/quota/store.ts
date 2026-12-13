@@ -1,7 +1,17 @@
 import type { Pool, PoolClient } from "pg";
 
-export type Feature = "bazi" | "ziwei" | "daily" | "qian" | "jiaobei" | "qiuzi" | "jieku";
-export const FEATURES: Feature[] = ["bazi", "ziwei", "daily", "qian", "jiaobei", "qiuzi", "jieku"];
+export type Feature = "bazi" | "ziwei" | "liunian" | "daily" | "qian" | "jiaobei" | "qiuzi" | "jieku";
+export const FEATURES: Feature[] = ["bazi", "ziwei", "liunian", "daily", "qian", "jiaobei", "qiuzi", "jieku"];
+
+/** 次數狀態：remaining 是免費剩餘；credits 是已付款未用的單次券；priceSen 為 null 表示不賣 */
+export interface QuotaInfo {
+  remaining: number;
+  limit: number;
+  credits: number;
+  priceSen: number | null;
+  period: "month" | "day";
+  bucket: string;
+}
 
 export class QuotaExceededError extends Error {
   constructor(public scope: "device" | "ip") {
@@ -14,12 +24,13 @@ export interface Subject {
   ipHash: string | null;
 }
 
-export async function getRemaining(pool: Pool | PoolClient, feature: Feature, s: Subject, now?: Date) {
+export async function getRemaining(pool: Pool | PoolClient, feature: Feature, s: Subject, now?: Date): Promise<QuotaInfo> {
   const { rows } = await pool.query(
-    "select remaining, device_limit from public.get_quota($1, $2, $3, coalesce($4::timestamptz, now()))",
+    "select remaining, device_limit, credits, price_sen, period, bucket from public.get_quota($1, $2, $3, coalesce($4::timestamptz, now()))",
     [feature, s.deviceHash, s.ipHash, now ?? null],
   );
-  return { remaining: rows[0].remaining as number, limit: rows[0].device_limit as number };
+  const r = rows[0];
+  return { remaining: r.remaining, limit: r.device_limit, credits: r.credits, priceSen: r.price_sen, period: r.period, bucket: r.bucket };
 }
 
 /** 扣次並寫入結果；同一 fingerprint 重開不扣 */

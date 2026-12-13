@@ -4,10 +4,12 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Turnstile } from "@/components/turnstile";
 import { useQuota } from "@/components/use-quota";
 import { Notice, QuotaExhausted } from "@/components/states/notice";
+import { PRICE_SEN } from "@/lib/pricing";
 import { BIRTHPLACES } from "@/server/astro/birthplace";
 import type { BaziChart } from "@/server/astro/bazi";
 import type { ReadingSection } from "@/server/astro/bazi-reading";
 import { BaziResult } from "./bazi-result";
+import { LiunianResultView } from "@/components/liunian/liunian-result";
 
 interface FormState {
   calendar: "solar" | "lunar";
@@ -27,8 +29,14 @@ const EMPTY: FormState = {
   calendar: "solar", year: "", month: "", day: "", isLeapMonth: false, time: "", timeUnknown: false,
   gender: "", birthplace: "", trueSolar: false, ziRule: "23",
 };
+// 出生資料表單八字與流年大運共用；結果各自存
 const FORM_KEY = "wu:bazi-form";
-const RESULT_KEY = "wu:bazi-result";
+
+const KINDS = {
+  bazi: { endpoint: "/api/bazi", resultKey: "wu:bazi-result", feature: "bazi", busy: "排盤中……", submit: "排盤" },
+  liunian: { endpoint: "/api/liunian", resultKey: "wu:liunian-result", feature: "liunian", busy: "推算中……", submit: "看流年大運" },
+} as const;
+type Kind = keyof typeof KINDS;
 
 export interface BaziResponse {
   readingId: string;
@@ -53,13 +61,16 @@ function validate(f: FormState): Errors {
   return e;
 }
 
-export function BaziForm() {
+export function BaziForm({ kind = "bazi" }: { kind?: Kind }) {
+  const K = KINDS[kind];
+  const RESULT_KEY = K.resultKey;
   const id = useId();
   const [f, setF] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<BaziResponse | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [result, setResult] = useState<any>(null);
   const [exhausted, setExhausted] = useState(false);
   const quota = useQuota();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -74,7 +85,7 @@ export function BaziForm() {
       const r = sessionStorage.getItem(RESULT_KEY);
       if (r) setResult(JSON.parse(r));
     } catch {}
-  }, []);
+  }, [RESULT_KEY]);
 
   const update = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setF((prev) => {
@@ -86,7 +97,8 @@ export function BaziForm() {
   };
 
   const onToken = useCallback((t: string | null) => setToken(t), []);
-  const remaining = quota.features.bazi?.remaining;
+  const q = quota.features[K.feature];
+  const remaining = q?.remaining;
 
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
@@ -107,7 +119,7 @@ export function BaziForm() {
     setBusy(true);
     setErrors({});
     try {
-      const res = await fetch("/api/bazi", {
+      const res = await fetch(K.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -121,7 +133,7 @@ export function BaziForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.code === "QUOTA_DEVICE" || data.code === "QUOTA_IP") setExhausted(true);
+        if (data.code === "QUOTA_DEVICE" || data.code === "QUOTA_IP" || data.code === "PAY_REQUIRED") setExhausted(true);
         else if (data.field) setErrors({ [data.field]: data.error, form: "有一欄要再看一下。" });
         else setErrors({ form: data.error ?? "出了點問題，你的次數沒有被扣。等一下再試。" });
         return;
@@ -153,7 +165,8 @@ export function BaziForm() {
   const legendCls = "mb-1 p-0 text-sm text-muted";
 
   const days = f.calendar === "lunar" ? 30 : 31;
-  const outOfQuota = exhausted || (quota.status === "ready" && remaining === 0);
+  const credits = q?.credits ?? 0;
+  const outOfQuota = exhausted || (quota.status === "ready" && remaining === 0 && credits === 0);
 
   return (
     <>
@@ -271,22 +284,22 @@ export function BaziForm() {
         <p id={`${id}-privacy`} className="m-0 text-[13px] text-muted">你填的出生日期和時間不會存進資料庫，也不會出現在網址或分享圖裡。</p>
 
         {outOfQuota ? (
-          <QuotaExhausted resetLabel={quota.resetLabel} />
+          <QuotaExhausted resetLabel={quota.resetLabel} priceSen={q?.priceSen ?? PRICE_SEN} shared={kind === "bazi"} />
         ) : (
           <>
             <Turnstile onToken={onToken} />
             <p className="m-0 text-sm" aria-live="polite">
-              {quota.status === "ready" && remaining !== undefined ? <>本月剩 <strong className="text-cinnabar">{remaining}</strong> 次免費排盤，看到結果才扣。</> : quota.status === "offline" ? "網路好像斷了，接上網才能排盤。" : "正在查本月次數……"}
+              {quota.status === "ready" && remaining !== undefined ? remaining > 0 ? (kind === "bazi" ? <>八字和紫微合計，本月還有 <strong className="text-cinnabar">{remaining}</strong> 次免費，看到結果才扣。</> : <>預覽版不收費，還有 <strong className="text-cinnabar">{remaining}</strong> 次。</>) : <>已付款，還有 <strong className="text-cinnabar">{credits}</strong> 次可以看，看到結果才扣。</> : quota.status === "offline" ? "網路好像斷了，接上網才能送出。" : "正在查次數……"}
             </p>
             <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy ? "排盤中……" : "排盤"}
+              {busy ? K.busy : K.submit}
             </button>
           </>
         )}
       </form>
 
       <div ref={resultRef} tabIndex={-1} className="outline-none">
-        {result && <BaziResult data={result} onCleared={clearAll} />}
+        {result && (kind === "bazi" ? <BaziResult data={result} onCleared={clearAll} /> : <LiunianResultView data={result} onCleared={clearAll} />)}
       </div>
     </>
   );

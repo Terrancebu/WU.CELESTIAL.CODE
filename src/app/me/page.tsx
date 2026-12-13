@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ComingSoon, PageHead, PREVIEW, PreviewNote } from "@/components/page/page-head";
 
-export const metadata: Metadata = { title: "我的紀錄", description: "會員可以回看和刪除自己的排盤、求籤和擲茭紀錄。", robots: { index: false } };
+export const metadata: Metadata = { title: "我的紀錄", description: "登入後可以回看和刪除自己的排盤、求籤和擲茭紀錄。", robots: { index: false } };
 
 const TABS = ["全部", "八字", "求籤", "擲茭", "紫微", "求字", "借庫"];
 const SAMPLE: [string, string, string][] = [
@@ -14,9 +14,9 @@ const SAMPLE: [string, string, string][] = [
 export default function MePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8 md:pt-14">
-      <PageHead eyebrow="會員" title="我的紀錄">只有你看得到。每一筆都可以刪除，出生資料也可以一鍵清掉。</PageHead>
+      <PageHead eyebrow="紀錄" title="我的紀錄">只有你看得到。每一筆都可以刪除，出生資料也可以一鍵清掉。</PageHead>
       {!PREVIEW ? (
-        <ComingSoon title="會員功能準備中"><Link href="/member" className="underline underline-offset-4">看會員方案</Link></ComingSoon>
+        <ComingSoon title="紀錄功能準備中"><Link href="/pricing" className="underline underline-offset-4">看收費說明</Link></ComingSoon>
       ) : (
         <>
           <PreviewNote>下面三筆是假的紀錄。</PreviewNote>

@@ -11,6 +11,7 @@ import { clientIpFromHeaders } from "@/server/quota/identity";
 import { consume, getRemaining, QuotaExceededError } from "@/server/quota/store";
 import { randomUUID } from "node:crypto";
 import { DEMO, DEMO_REMAINING } from "@/lib/demo";
+import { PRICE_SEN, rm } from "@/lib/pricing";
 
 const Body = z.object({
   input: z.object({
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
     );
   } catch (e) {
     if (e instanceof QuotaExceededError)
-      return withSubjectCookie(apiError(429, e.scope === "ip" ? "QUOTA_IP" : "QUOTA_DEVICE", "本月的免費次數用完了。"), s);
+      return withSubjectCookie(apiError(402, "PAY_REQUIRED", `八字和紫微本月的免費次數用完了。想再看可以單次付費 ${rm(PRICE_SEN)}。`), s);
     return withSubjectCookie(apiError(503, "DB_UNAVAILABLE", "系統打了個盹，你的次數沒有被扣。等一下再試。"), s);
   }
 }

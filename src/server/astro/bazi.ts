@@ -99,7 +99,8 @@ function utcFieldsAsWall(d: Date): WallTime {
 
 const ELEMENTS: WuXing[] = ["金", "木", "水", "火", "土"];
 
-export function computeBazi(input: BirthInput): BaziChart {
+/** 解析出生資料：換算時區、真太陽時，取得排盤用的兩個 Lunar（日時柱用、年月柱與起運用） */
+export function resolveBirth(input: BirthInput) {
   const place = findBirthplace(input.birthplace);
   if (!place) throw new BirthInputError("birthplace", "請選出生地。");
   const solar = toSolarDate(input);
@@ -128,11 +129,15 @@ export function computeBazi(input: BirthInput): BaziChart {
   }
 
   const dayLunar = wallToSolar(chartWall).getLunar();
+  // 年柱、月柱與起運看節氣：用出生瞬間換到東八區比對
+  const frameLunar = wallToSolar(wallTimeIn(instant, BEIJING_FRAME)).getLunar();
+  return { place, solar, t, chartWall, dayLunar, frameLunar, notes };
+}
+
+export function computeBazi(input: BirthInput): BaziChart {
+  const { solar, t, chartWall, dayLunar, frameLunar, notes } = resolveBirth(input);
   const dayEc = dayLunar.getEightChar();
   dayEc.setSect(input.ziRule === "23" ? 1 : 2);
-
-  // 年柱、月柱看節氣：用出生瞬間換到東八區比對
-  const frameLunar = wallToSolar(wallTimeIn(instant, BEIJING_FRAME)).getLunar();
   const frameEc = frameLunar.getEightChar();
 
   const pillar = (

@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const pool = db();
     const { remaining } = await getRemaining(pool, "qian", s);
-    if (remaining <= 0) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "本月的免費次數用完了。"), s);
+    if (remaining <= 0) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "今天問得夠多了。這項免費，但每天有次數上限，明天再來吧。"), s);
     const sessionId = await startSession(pool, s);
     return withSubjectCookie(NextResponse.json({ sessionId, remaining }), s);
   } catch {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DEMO } from "@/lib/demo";
 
 declare global {
   interface Window {
@@ -13,7 +14,7 @@ declare global {
 }
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-const DISABLED = process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "1";
+const DISABLED = process.env.NEXT_PUBLIC_TURNSTILE_DISABLED === "1" || DEMO;
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 let scriptPromise: Promise<void> | null = null;

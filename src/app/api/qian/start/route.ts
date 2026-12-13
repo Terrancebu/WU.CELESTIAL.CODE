@@ -6,6 +6,8 @@ import { verifyTurnstile } from "@/server/http/turnstile";
 import { clientIpFromHeaders } from "@/server/quota/identity";
 import { getRemaining } from "@/server/quota/store";
 import { startSession } from "@/server/ritual/qian";
+import { randomUUID } from "node:crypto";
+import { DEMO, DEMO_REMAINING } from "@/lib/demo";
 
 /** 開始求籤：只建立流程，不收問題文字 */
 export async function POST(req: Request) {
@@ -13,6 +15,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   if (!(await verifyTurnstile(body?.turnstileToken, clientIpFromHeaders(await headers()))))
     return withSubjectCookie(apiError(403, "TURNSTILE", "安全驗證沒有通過，請重新勾選驗證再開始。"), s);
+  if (DEMO) return withSubjectCookie(NextResponse.json({ sessionId: randomUUID(), remaining: DEMO_REMAINING, demo: true }), s);
   try {
     const pool = db();
     const { remaining } = await getRemaining(pool, "qian", s);

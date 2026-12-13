@@ -1,4 +1,5 @@
 import { InkLandscape } from "@/components/art";
+import { DEMO } from "@/lib/demo";
 
 /** 內頁標題區：金色小字、襯線大標、說明，後面淡淡一層遠山 */
 export function PageHead({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
@@ -14,8 +15,8 @@ export function PageHead({ eyebrow, title, children }: { eyebrow?: string; title
   );
 }
 
-/** 開發版才顯示的「版面示意」提示；正式站不會出現假內容 */
-export const PREVIEW = process.env.NODE_ENV !== "production";
+/** 開發版或預覽模式才顯示的「版面示意」；正式站不會出現假內容 */
+export const PREVIEW = process.env.NODE_ENV !== "production" || DEMO;
 
 export function PreviewNote({ children = "這是版面示意，裡面的資料是假的，正式上線前會換成真的計算結果。" }: { children?: React.ReactNode }) {
   return (

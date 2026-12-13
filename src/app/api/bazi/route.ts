@@ -9,6 +9,8 @@ import { apiError, getSubject, withSubjectCookie } from "@/server/http/subject";
 import { verifyTurnstile } from "@/server/http/turnstile";
 import { clientIpFromHeaders } from "@/server/quota/identity";
 import { consume, getRemaining, QuotaExceededError } from "@/server/quota/store";
+import { randomUUID } from "node:crypto";
+import { DEMO, DEMO_REMAINING } from "@/lib/demo";
 
 const Body = z.object({
   input: z.object({
@@ -47,6 +49,11 @@ export async function POST(req: Request) {
   const sections = baziReading(chart);
   // 資料庫只存盤面與解讀，不存出生日期時間
   const { solarDate, lunarDate, ...stored } = chart;
+  if (DEMO)
+    return withSubjectCookie(
+      NextResponse.json({ readingId: randomUUID(), charged: false, remaining: DEMO_REMAINING, chart: { ...stored, solarDate, lunarDate }, sections, demo: true }),
+      s,
+    );
 
   try {
     const pool = db();

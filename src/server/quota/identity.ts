@@ -1,10 +1,13 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { DEMO } from "@/lib/demo";
 
 /** 匿名裝置 ID：<uuid>.<hmac>，存在 HttpOnly 簽名 cookie */
 export const DEVICE_COOKIE = "wu_did";
 
 function secret(name: string): string {
   const v = process.env[name];
+  // 預覽模式不存任何資料，用固定值即可；正式站沒設會直接報錯
+  if (DEMO && (!v || v.length < 32)) return `demo-only-${name}-not-for-production`;
   if (!v || v.length < 32) throw new Error(`${name} 未設定或太短（至少 32 字元）`);
   return v;
 }

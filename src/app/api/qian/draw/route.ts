@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       s,
     );
   } catch (e) {
-    if (e instanceof QuotaExceededError) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "本月的免費次數用完了。"), s);
+    if (e instanceof QuotaExceededError) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "今天問得夠多了。這項免費，但每天有次數上限，明天再來吧。"), s);
     if (e instanceof QianSessionError)
       return withSubjectCookie(
         e.code === "TOO_MANY"

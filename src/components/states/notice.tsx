@@ -3,7 +3,7 @@ import Link from "next/link";
 /** 統一的狀態提示框：錯誤、斷網、超限、空白 */
 export function Notice({ tone = "info", title, children, id }: { tone?: "info" | "error"; title: string; children?: React.ReactNode; id?: string }) {
   return (
-    <div id={id} role={tone === "error" ? "alert" : "status"} className={`mt-4 border-[1.5px] p-3 ${tone === "error" ? "border-cinnabar bg-paper-2" : "border-ink bg-paper-2"}`}>
+    <div id={id} role={tone === "error" ? "alert" : "status"} className={`mt-4 rounded-xl border p-4 ${tone === "error" ? "border-cinnabar/50 bg-[#fbefec]" : "border-line bg-paper-2"}`}>
       <p className={`m-0 font-bold ${tone === "error" ? "text-cinnabar" : ""}`}>{title}</p>
       {children && <div className="mt-1 text-sm">{children}</div>}
     </div>

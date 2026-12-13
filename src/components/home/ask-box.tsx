@@ -1,19 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ASK_EXAMPLES, matchAsk } from "@/content/ask-keywords";
 import { FEATURE_LIST, featureInfo } from "@/lib/features";
 import { FEATURE_ICONS } from "@/components/icons";
-import { SectionHead } from "@/components/section-head";
 import { ASK_STORAGE_KEY } from "@/lib/ask-storage";
+
+/** 輸入框提示字像毛筆一個字一個字寫出來；減少動態時固定顯示第一句 */
+function useBrushPlaceholder(active: boolean) {
+  const [text, setText] = useState(`例如：${ASK_EXAMPLES[0]}`);
+  useEffect(() => {
+    if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ex = 0, n = 0, pause = 0;
+    const t = setInterval(() => {
+      const full = ASK_EXAMPLES[ex];
+      if (pause > 0) { pause--; return; }
+      n++;
+      if (n > full.length) { pause = 18; n = 0; ex = (ex + 1) % ASK_EXAMPLES.length; return; }
+      setText(`例如：${full.slice(0, n)}`);
+    }, 110);
+    return () => clearInterval(t);
+  }, [active]);
+  return text;
+}
 
 /** 問事入口：只在瀏覽器比對關鍵字，問題不送出、不放進網址 */
 export function AskBox() {
   const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [lit, setLit] = useState(0);
   const inputId = useId();
+  const resultRef = useRef<HTMLDivElement>(null);
+  const placeholder = useBrushPlaceholder(!focused && !q);
 
   useEffect(() => {
     const saved = sessionStorage.getItem(ASK_STORAGE_KEY);
@@ -36,15 +57,15 @@ export function AskBox() {
     setError("");
     remember(value);
     setSubmitted(value);
+    setLit((n) => n + 1);
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
 
   const matches = submitted !== null ? matchAsk(submitted) : [];
   const readyMatches = matches.filter((m) => featureInfo(m.feature).ready);
 
   return (
-    <section aria-labelledby="ask-h">
-      <SectionHead n={1} id="ask-h">你想問什麼？</SectionHead>
-      <p className="mt-2 mb-2 text-sm text-muted">寫一句心裡的事就好。我們幫你找合適的方法看。</p>
+    <section aria-labelledby="ask-h" className="panel rise p-4 md:p-6" style={{ animationDelay: "700ms" }}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -52,38 +73,54 @@ export function AskBox() {
         }}
         noValidate
       >
-        <label htmlFor={inputId} className="sr-only">你想問的事</label>
-        <textarea
-          id={inputId}
-          rows={3}
-          maxLength={200}
-          value={q}
-          onChange={(e) => remember(e.target.value)}
-          placeholder="例如：今年適合換工作嗎？"
-          aria-invalid={!!error}
-          aria-describedby={error ? `${inputId}-err` : undefined}
-          className="block w-full resize-y rounded-none border-[1.5px] border-ink bg-paper-2 px-3 py-2.5 text-base text-ink placeholder:text-muted"
-        />
+        <label id="ask-h" htmlFor={inputId} className="block font-serif text-lg font-semibold tracking-[1px]">你想問什麼？</label>
+        <p className="mt-0.5 mb-2 text-sm text-muted">寫一句心裡的事就好，我們幫你找合適的方法。</p>
+        <div className="sm:flex sm:gap-3">
+          <textarea
+            id={inputId}
+            rows={2}
+            maxLength={200}
+            value={q}
+            onChange={(e) => remember(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder={placeholder}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${inputId}-err` : undefined}
+            className="field min-h-[84px] resize-none sm:min-h-[60px] sm:flex-1"
+          />
+          <button key={lit} type="submit" className={`btn-primary mt-3 w-full sm:mt-0 sm:w-auto sm:shrink-0 ${lit ? "lamp-on" : ""}`}>
+            <LampIcon />點燈開問
+          </button>
+        </div>
         {error && <p id={`${inputId}-err`} className="mt-1.5 mb-0 text-sm text-cinnabar">{error}</p>}
-        <button type="submit" className="mt-2 min-h-12 w-full bg-cinnabar font-serif text-lg font-bold tracking-[4px] text-paper-2 hover:bg-cinnabar-dark">
-          幫我看看
-        </button>
       </form>
 
-      <div aria-live="polite">
+      <p className="mt-3 mb-1.5 text-[13px] text-muted">別人常這樣問：</p>
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {ASK_EXAMPLES.map((ex) => (
+          <li key={ex}>
+            <button type="button" onClick={() => submit(ex)} className="chip">{ex.replace(/？$/, "")}</button>
+          </li>
+        ))}
+      </ul>
+
+      <div aria-live="polite" ref={resultRef}>
         {submitted !== null && (
-          <div className="mt-4 border-[1.5px] border-ink bg-paper-2 p-3">
+          <div className="rise mt-4 rounded-xl border border-line bg-paper p-3">
             {readyMatches.length > 0 ? (
               <>
-                <p className="m-0 mb-1 font-bold">照你的問題，可以這樣看：</p>
+                <p className="m-0 mb-1 font-medium">照你的問題，可以這樣看：</p>
                 <ul className="m-0 list-none p-0">
                   {readyMatches.map((m) => {
                     const f = featureInfo(m.feature);
                     const Icon = FEATURE_ICONS[m.feature];
                     return (
-                      <li key={m.feature} className="border-b border-rule last:border-0">
-                        <Link href={f.href} className="flex min-h-12 items-center gap-2.5 py-1 text-ink no-underline">
-                          <Icon /><span><strong className="font-serif">{f.name}</strong><br /><span className="text-sm text-muted">{m.why}</span></span>
+                      <li key={m.feature} className="border-b border-line last:border-0">
+                        <Link href={f.href} className="group flex min-h-12 items-center gap-3 py-1.5 text-ink no-underline">
+                          <Icon className="shrink-0 text-cinnabar" />
+                          <span className="flex-1"><strong className="font-serif font-semibold">{f.name}</strong><br /><span className="text-sm text-muted">{m.why}</span></span>
+                          <span aria-hidden="true" className="text-gold transition-transform group-hover:translate-x-1">›</span>
                         </Link>
                       </li>
                     );
@@ -92,11 +129,11 @@ export function AskBox() {
               </>
             ) : (
               <>
-                <p className="m-0 mb-1 font-bold">這個我們看不太出來，你想用哪一種？</p>
-                <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">
+                <p className="m-0 mb-2 font-medium">這個我們看不太出來，你想用哪一種？</p>
+                <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
                   {FEATURE_LIST.filter((f) => f.ready).map((f) => (
                     <li key={f.key}>
-                      <Link href={f.href} className="flex min-h-11 items-center justify-center border border-ink text-ink no-underline">{f.name}</Link>
+                      <Link href={f.href} className="btn-ghost w-full px-2 text-ink no-underline">{f.name}</Link>
                     </li>
                   ))}
                 </ul>
@@ -106,17 +143,15 @@ export function AskBox() {
           </div>
         )}
       </div>
-
-      <p className="mt-3.5 mb-1 text-[13px] text-muted">別人常這樣問：</p>
-      <ul className="m-0 list-none border-t border-rule p-0">
-        {ASK_EXAMPLES.map((ex) => (
-          <li key={ex} className="border-b border-rule">
-            <button type="button" onClick={() => submit(ex)} className="min-h-11 w-full px-1 text-left text-ink hover:text-cinnabar">
-              「{ex}」
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
+  );
+}
+
+function LampIcon() {
+  return (
+    <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" className="-ml-1">
+      <path d="M9 2 C6 6 5.5 8.5 9 11 C12.5 8.5 12 6 9 2z" fill="#f3d9a0" />
+      <path d="M3 13 h12 l-2 6 h-8z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
   );
 }

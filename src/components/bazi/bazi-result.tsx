@@ -32,19 +32,19 @@ export function BaziResult({ data, onCleared }: { data: BaziResponse; onCleared:
   }
 
   return (
-    <section aria-labelledby="bazi-result-h" className="mt-10">
+    <section aria-labelledby="bazi-result-h" className="rise mt-12">
       <SectionHead id="bazi-result-h">你的八字</SectionHead>
       <p className="mt-2 mb-0 text-sm text-muted">
         {chart.solarDate}　農曆{chart.lunarDate.replace(/^.+?年/, "")}
         {!data.charged && "　（重開同一個結果，沒有再扣次數）"}
       </p>
 
-      <table className="mt-3 w-full table-fixed border-collapse border-2 border-ink text-center">
+      <table className="mt-4 w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-2xl border border-line bg-paper-2 text-center shadow-[var(--shadow-soft)]">
         <caption className="sr-only">四柱：年、月、日、時</caption>
         <thead>
           <tr>
             {ORDER.map(([, label]) => (
-              <th key={label} scope="col" className="border border-rule bg-ink py-1 text-sm font-normal text-paper">{label}</th>
+              <th key={label} scope="col" className="bg-ink py-2 text-sm font-normal tracking-[4px] text-paper">{label}</th>
             ))}
           </tr>
         </thead>
@@ -53,12 +53,12 @@ export function BaziResult({ data, onCleared }: { data: BaziResponse; onCleared:
             {ORDER.map(([k]) => {
               const p = chart.pillars[k] as Pillar | null;
               return (
-                <td key={k} className="border border-rule py-2 align-top">
+                <td key={k} className="border-l border-line py-3 align-top first:border-l-0">
                   {p ? (
                     <>
                       <span className="block text-xs text-muted">{k === "day" ? "日主" : p.shiShenGan}</span>
-                      <span className={`block font-serif text-3xl font-black ${k === "day" ? "text-cinnabar" : ""}`}>{p.gan}</span>
-                      <span className="block font-serif text-3xl font-black">{p.zhi}</span>
+                      <span className={`block font-serif text-3xl font-semibold ${k === "day" ? "text-cinnabar" : ""}`}>{p.gan}</span>
+                      <span className="block font-serif text-3xl font-semibold">{p.zhi}</span>
                       <span className="mt-1 block text-xs text-muted">{p.ganWuXing}{p.zhiWuXing}・{p.naYin}</span>
                     </>
                   ) : (
@@ -71,13 +71,13 @@ export function BaziResult({ data, onCleared }: { data: BaziResponse; onCleared:
         </tbody>
       </table>
 
-      <h3 className="mt-6 mb-2 font-serif text-lg font-black">五行分布</h3>
+      <h3 className="mt-6 mb-2 font-serif text-lg font-semibold">五行分布</h3>
       <ul className="m-0 grid list-none gap-1.5 p-0">
         {ELEMENTS.map((e) => (
           <li key={e} className="grid grid-cols-[2em_minmax(0,1fr)_2em] items-center gap-2 text-sm">
             <span className="font-serif font-bold">{e}</span>
-            <span className="h-3 border border-ink" aria-hidden="true">
-              <span className="block h-full bg-ink" style={{ width: `${(chart.wuXingCount[e] / max) * 100}%` }} />
+            <span className="h-2.5 overflow-hidden rounded-full bg-sand/60" aria-hidden="true">
+              <span className="block h-full rounded-full bg-gradient-to-r from-ink-soft to-ink" style={{ width: `${(chart.wuXingCount[e] / max) * 100}%` }} />
             </span>
             <span>{chart.wuXingCount[e]}</span>
           </li>
@@ -93,17 +93,17 @@ export function BaziResult({ data, onCleared }: { data: BaziResponse; onCleared:
       <div className="mt-6 grid gap-5">
         {sections.map((s) => (
           <div key={s.title}>
-            <h3 className="m-0 font-serif text-lg font-black">{s.title}</h3>
+            <h3 className="m-0 font-serif text-lg font-semibold">{s.title}</h3>
             <p className="mt-1 mb-0 whitespace-pre-line">{s.body}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-8 grid gap-2 sm:grid-cols-2">
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="min-h-12 border-[1.5px] border-ink">
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="btn-ghost">
           改資料再排
         </button>
-        <button type="button" onClick={remove} disabled={deleting === "busy"} className="min-h-12 border-[1.5px] border-cinnabar text-cinnabar disabled:opacity-60">
+        <button type="button" onClick={remove} disabled={deleting === "busy"} className="btn-ghost border-cinnabar/50 text-cinnabar disabled:opacity-60">
           {deleting === "busy" ? "刪除中……" : "刪除這次結果和出生資料"}
         </button>
       </div>

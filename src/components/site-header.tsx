@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon, MenuIcon, Seal } from "./icons";
+import { CloseIcon, MenuIcon } from "./icons";
 import { FEATURE_LIST } from "@/lib/features";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
+  const path = usePathname();
 
   useEffect(() => {
     if (!open) return;
@@ -21,13 +23,25 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const ready = FEATURE_LIST.filter((f) => f.ready);
+
   return (
-    <header className="border-b border-ink">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5 text-ink no-underline" onClick={() => setOpen(false)}>
-          <Seal />
-          <span className="font-serif text-xl font-black tracking-[2px]">巫·天機序</span>
+    <header className="sticky top-0 z-40 border-b border-ink/5 bg-paper/95">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-[72px] md:px-8">
+        <Link href="/" className="font-serif text-[19px] font-black tracking-[3px] text-ink no-underline md:text-[22px] md:tracking-[4px]" onClick={() => setOpen(false)}>
+          巫·天機序
         </Link>
+        <nav aria-label="主選單" className="hidden md:block">
+          <ul className="m-0 flex list-none gap-9 p-0 text-[15px]">
+            {ready.map((f) => (
+              <li key={f.key}>
+                <Link href={f.href} aria-current={path === f.href ? "page" : undefined} className="relative inline-flex min-h-11 items-center text-ink-soft no-underline after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100">
+                  {f.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <button
           ref={btn}
           type="button"
@@ -35,21 +49,21 @@ export function SiteHeader() {
           aria-controls="site-nav"
           aria-label={open ? "關閉選單" : "打開選單"}
           onClick={() => setOpen((o) => !o)}
-          className="flex size-11 items-center justify-center border border-ink"
+          className="flex size-11 items-center justify-center rounded-full md:hidden"
         >
           {open ? <CloseIcon /> : <MenuIcon />}
         </button>
       </div>
-      <nav id="site-nav" aria-label="主選單" hidden={!open} className="border-t border-ink bg-paper-2">
-        <ul className="mx-auto max-w-5xl px-4 py-2">
-          <li><Link className="flex min-h-12 items-center border-b border-rule" href="/" onClick={() => setOpen(false)}>首頁</Link></li>
-          {FEATURE_LIST.filter((f) => f.ready).map((f) => (
+      <nav id="site-nav" aria-label="手機選單" hidden={!open} className="border-t border-line bg-paper-2 md:hidden">
+        <ul className="mx-auto max-w-6xl px-4 py-2">
+          <li><Link className="flex min-h-12 items-center border-b border-line" href="/" onClick={() => setOpen(false)}>首頁</Link></li>
+          {ready.map((f) => (
             <li key={f.key}>
-              <Link className="flex min-h-12 items-center border-b border-rule" href={f.href} onClick={() => setOpen(false)}>{f.name}</Link>
+              <Link className="flex min-h-12 items-center border-b border-line" href={f.href} onClick={() => setOpen(false)}>{f.name}</Link>
             </li>
           ))}
           {FEATURE_LIST.filter((f) => !f.ready).map((f) => (
-            <li key={f.key} className="flex min-h-12 items-center justify-between border-b border-rule text-muted">
+            <li key={f.key} className="flex min-h-12 items-center justify-between border-b border-line text-muted">
               {f.name}<span className="text-sm">準備中</span>
             </li>
           ))}

@@ -149,7 +149,7 @@ export function BaziForm() {
     errors[k] ? <p id={`${id}-${k}-err`} className="mt-1 mb-0 text-sm text-cinnabar">{errors[k]}</p> : null;
   const describedBy = (k: keyof FormState, hint?: string) =>
     [errors[k] ? `${id}-${k}-err` : "", hint ?? ""].filter(Boolean).join(" ") || undefined;
-  const fieldCls = "block w-full min-h-11 rounded-none border-[1.5px] border-ink bg-paper-2 px-2.5 text-base";
+  const fieldCls = "field";
   const legendCls = "mb-1 p-0 text-sm text-muted";
 
   const days = f.calendar === "lunar" ? 30 : 31;
@@ -157,16 +157,16 @@ export function BaziForm() {
 
   return (
     <>
-      <form onSubmit={submit} noValidate className="mt-4 grid gap-4" aria-describedby={`${id}-privacy`}>
+      <form onSubmit={submit} noValidate className="panel mt-6 grid gap-5 p-4 md:p-6" aria-describedby={`${id}-privacy`}>
         <div ref={errorRef} tabIndex={-1} className="outline-none">
           {errors.form && <Notice tone="error" title={errors.form} />}
         </div>
 
         <fieldset className="m-0 border-0 p-0">
           <legend className={legendCls}>曆法</legend>
-          <div className="grid grid-cols-2 border-[1.5px] border-ink">
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-sand bg-paper-2 p-1">
             {(["solar", "lunar"] as const).map((c) => (
-              <label key={c} className={`flex min-h-11 cursor-pointer items-center justify-center ${f.calendar === c ? "bg-ink text-paper" : ""} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cinnabar`}>
+              <label key={c} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full transition-colors ${f.calendar === c ? "bg-ink text-paper" : "text-ink-soft"} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cinnabar`}>
                 <input type="radio" name="calendar" value={c} checked={f.calendar === c} onChange={() => update("calendar", c)} className="sr-only" />
                 {c === "solar" ? "陽曆（西曆）" : "農曆"}
               </label>
@@ -223,9 +223,9 @@ export function BaziForm() {
 
         <fieldset className="m-0 border-0 p-0">
           <legend className={legendCls}>性別</legend>
-          <div className="grid grid-cols-2 border-[1.5px] border-ink" aria-describedby={describedBy("gender")}>
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-sand bg-paper-2 p-1" aria-describedby={describedBy("gender")}>
             {(["male", "female"] as const).map((g) => (
-              <label key={g} className={`flex min-h-11 cursor-pointer items-center justify-center ${f.gender === g ? "bg-ink text-paper" : ""} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cinnabar`}>
+              <label key={g} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full transition-colors ${f.gender === g ? "bg-ink text-paper" : "text-ink-soft"} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cinnabar`}>
                 <input type="radio" name="gender" value={g} checked={f.gender === g} onChange={() => update("gender", g)} className="sr-only" />
                 {g === "male" ? "男" : "女"}
               </label>
@@ -243,7 +243,7 @@ export function BaziForm() {
           {err("birthplace")}
         </div>
 
-        <details className="border-t border-ink pt-1">
+        <details className="border-t border-line pt-1">
           <summary className="flex min-h-11 items-center justify-between font-medium">進階設定<span aria-hidden="true" className="text-cinnabar">＋</span></summary>
           <div className="grid gap-4 pb-2">
             <div>
@@ -278,7 +278,7 @@ export function BaziForm() {
             <p className="m-0 text-sm" aria-live="polite">
               {quota.status === "ready" && remaining !== undefined ? <>本月剩 <strong className="text-cinnabar">{remaining}</strong> 次免費排盤，看到結果才扣。</> : quota.status === "offline" ? "網路好像斷了，接上網才能排盤。" : "正在查本月次數……"}
             </p>
-            <button type="submit" disabled={busy} className="min-h-12 w-full bg-cinnabar font-serif text-lg font-bold tracking-[4px] text-paper-2 hover:bg-cinnabar-dark disabled:opacity-60">
+            <button type="submit" disabled={busy} className="btn-primary w-full">
               {busy ? "排盤中……" : "排盤"}
             </button>
           </>

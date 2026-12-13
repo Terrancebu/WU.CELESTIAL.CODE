@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function JiaobeiPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-6">
-      <SectionHead as="h1">茭杯</SectionHead>
-      <p className="mt-2 mb-0 text-[15px]">一平一凸是聖茭，表示可以；兩面都平是笑茭；兩面都凸是陰茭。</p>
+    <div className="mx-auto max-w-2xl px-4 pt-8 md:pt-14">
+      <SectionHead as="h1" eyebrow="問神">擲茭</SectionHead>
+      <p className="mt-3 mb-0 text-[15px] text-muted">一平一凸是聖茭，表示可以；兩面都平是笑茭；兩面都凸是陰茭。</p>
       <JiaobeiFlow />
     </div>
   );

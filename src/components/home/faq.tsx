@@ -12,16 +12,18 @@ const FAQ: [string, string][] = [
 export function Faq() {
   return (
     <section aria-labelledby="faq-h">
-      <SectionHead n={4} id="faq-h">常見問題</SectionHead>
-      {FAQ.map(([q, a]) => (
-        <details key={q} className="group border-b border-rule">
-          <summary className="flex min-h-12 items-center justify-between gap-3 font-medium">
-            {q}
-            <span aria-hidden="true" className="text-cinnabar group-open:rotate-45">＋</span>
-          </summary>
-          <p className="mt-0 mb-3 text-sm">{a}</p>
-        </details>
-      ))}
+      <SectionHead id="faq-h" eyebrow="問與答">常見問題</SectionHead>
+      <div className="mt-4 border-t border-line">
+        {FAQ.map(([q, a]) => (
+          <details key={q} className="group border-b border-line">
+            <summary className="flex min-h-14 items-center justify-between gap-3 font-medium">
+              {q}
+              <span aria-hidden="true" className="text-gold transition-transform duration-300 group-open:rotate-45">＋</span>
+            </summary>
+            <p className="mt-0 mb-4 text-sm text-ink-soft">{a}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

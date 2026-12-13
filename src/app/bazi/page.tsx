@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function BaziPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-6">
-      <SectionHead as="h1">八字排盤</SectionHead>
-      <p className="mt-2 mb-0 text-[15px]">填好出生資料，我們按出生地當年的時區換算，再排出年、月、日、時四柱。</p>
+    <div className="mx-auto max-w-2xl px-4 pt-8 md:pt-14">
+      <SectionHead as="h1" eyebrow="排盤">八字排盤</SectionHead>
+      <p className="mt-3 mb-0 text-[15px] text-muted">填好出生資料，我們按出生地當年的時區換算，再排出年、月、日、時四柱。</p>
       <BaziForm />
     </div>
   );

@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function QianPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-6">
-      <SectionHead as="h1">求籤</SectionHead>
-      <p className="mt-2 mb-0 text-[15px]">先想好一件事，搖出一支籤，再擲茭問神明是不是這一支。拿到聖茭才算數。</p>
+    <div className="mx-auto max-w-2xl px-4 pt-8 md:pt-14">
+      <SectionHead as="h1" eyebrow="問神 · 關帝靈籤">求籤</SectionHead>
+      <p className="mt-3 mb-0 text-[15px] text-muted">先想好一件事，搖出一支籤，再擲茭問神明是不是這一支。拿到聖茭才算數。</p>
       {SOURCE === null && process.env.NODE_ENV === "production" ? (
         <Notice title="籤詩正在校對，求籤很快開放">
           <p className="m-0">我們在核對關帝靈籤一百首的可靠版本，核對好就開放。先試試茭杯或八字排盤吧。</p>

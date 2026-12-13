@@ -77,7 +77,7 @@ export function baziReading(chart: BaziChart): ReadingSection[] {
   const none = entries.filter(([, n]) => n === 0).map(([e]) => NONE[e]);
   const wx = [...most, ...none];
   sections.push({
-    title: "五行分布",
+    title: "五行怎樣看",
     body: wx.length ? wx.join("\n") : "五行分布算平均，沒有特別多或特別缺的。",
   });
 

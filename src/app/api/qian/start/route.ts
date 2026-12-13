@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { db } from "@/server/db/pool";
+import { apiError, getSubject, withSubjectCookie } from "@/server/http/subject";
+import { verifyTurnstile } from "@/server/http/turnstile";
+import { clientIpFromHeaders } from "@/server/quota/identity";
+import { getRemaining } from "@/server/quota/store";
+import { startSession } from "@/server/ritual/qian";
+
+/** 開始求籤：只建立流程，不收問題文字 */
+export async function POST(req: Request) {
+  const s = await getSubject();
+  const body = await req.json().catch(() => ({}));
+  if (!(await verifyTurnstile(body?.turnstileToken, clientIpFromHeaders(await headers()))))
+    return withSubjectCookie(apiError(403, "TURNSTILE", "安全驗證沒有通過，請重新勾選驗證再開始。"), s);
+  try {
+    const pool = db();
+    const { remaining } = await getRemaining(pool, "qian", s);
+    if (remaining <= 0) return withSubjectCookie(apiError(429, "QUOTA_DEVICE", "本月的免費次數用完了。"), s);
+    const sessionId = await startSession(pool, s);
+    return withSubjectCookie(NextResponse.json({ sessionId, remaining }), s);
+  } catch {
+    return withSubjectCookie(apiError(503, "DB_UNAVAILABLE", "系統打了個盹，等一下再試。"), s);
+  }
+}

@@ -65,7 +65,7 @@ export function FeatureList() {
           次數暫時查不到。<button type="button" onClick={quota.reload} className="min-h-11 underline underline-offset-4">再試一次</button>
         </p>
       )}
-      {quota.status === "ready" && <p className="mt-2 text-[13px] text-muted">次數按這部手機計算，每月 1 號（吉隆坡時間）重新算。</p>}
+      {quota.status === "ready" && <p className="mt-2 text-[13px] text-muted">八字和紫微的免費次數按這部手機計算，每月 1 號（吉隆坡時間）重新算。</p>}
     </section>
   );
 }

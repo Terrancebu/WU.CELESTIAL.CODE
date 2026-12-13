@@ -8,8 +8,8 @@ export function Plans() {
       <h2 id="plan-h" className="mt-1 mb-0 font-serif text-[22px] font-semibold tracking-[2px] md:text-[28px]">不用會員，用多少付多少</h2>
       <dl className="mt-4 mb-0 grid gap-3 text-sm sm:grid-cols-3">
         <div className="rounded-xl border border-white/15 p-4">
-          <dt className="font-serif text-base">求籤、擲茭</dt>
-          <dd className="m-0 mt-1 text-[#cfc5b3]">免費，不用登入。</dd>
+          <dt className="font-serif text-base">問神、每日運勢</dt>
+          <dd className="m-0 mt-1 text-[#cfc5b3]">求籤、擲茭、求字、借庫、每日運勢都免費，不用登入。</dd>
         </div>
         <div className="rounded-xl border border-white/15 p-4">
           <dt className="font-serif text-base">八字、紫微</dt>

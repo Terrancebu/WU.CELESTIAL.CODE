@@ -9,7 +9,7 @@ import { PRICE_SEN } from "@/lib/pricing";
 /** 預覽模式顯示用：照正式規則的樣子，但次數不會減少 */
 function demoInfo(f: Feature): QuotaInfo {
   const bucket = f === "bazi" || f === "ziwei" ? "chart" : f;
-  const daily = f === "qian" || f === "jiaobei";
+  const daily = !(bucket === "chart" || bucket === "liunian");
   const priced = bucket === "chart" || bucket === "liunian";
   return { remaining: DEMO_REMAINING, limit: DEMO_REMAINING, credits: 0, priceSen: priced ? PRICE_SEN : null, period: daily ? "day" : "month", bucket };
 }

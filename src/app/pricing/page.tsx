@@ -6,11 +6,11 @@ import { CHART_FREE_MONTHLY, PRICE_SEN, rm } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "收費",
-  description: `不用會員。求籤、擲茭免費；八字和紫微合計每月 ${CHART_FREE_MONTHLY} 次免費，之後每次 ${rm(PRICE_SEN)}；流年大運每次 ${rm(PRICE_SEN)}。`,
+  description: `不用會員。求籤、擲茭、求字、借庫、每日運勢免費；八字和紫微合計每月 ${CHART_FREE_MONTHLY} 次免費，之後每次 ${rm(PRICE_SEN)}；流年大運每次 ${rm(PRICE_SEN)}。`,
 };
 
 const ROWS = [
-  { name: "求籤、擲茭", price: "免費", note: "不用登入", points: ["想問就問", "為了防止濫用，每天有次數上限"] },
+  { name: "問神與每日運勢", price: "免費", note: "求籤、擲茭、求字、借庫、每日運勢", points: ["不用登入，想問就問", "為了防止濫用，每天有次數上限"] },
   { name: "八字排盤、紫微斗數", price: `每月 ${CHART_FREE_MONTHLY} 次免費`, note: `之後每次 ${rm(PRICE_SEN)}`, points: ["兩個功能合計次數", "看到結果才扣，同一份資料重開不再算", "每月 1 號（吉隆坡時間）重新算"] },
   { name: "流年大運", price: `每次 ${rm(PRICE_SEN)}`, note: "一生的大運和要小心的年份月份", points: ["看到結果才收費", "同一份資料當年內重開不再收"], featured: true },
 ];

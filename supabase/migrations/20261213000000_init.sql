@@ -1,7 +1,7 @@
 -- 巫·天機序 初始資料表
 -- 原則：全部表開 RLS；扣次、寫入結果、付款開通只由伺服器（service_role）透過 security definer 函式完成。
 -- 收費（2026-12-13 用戶決定）：不設會員。八字與紫微共用每月免費次數，超過後每次付費；
--- 流年大運每次付費；求籤、擲茭免費，只設每日防濫用上限。
+-- 流年大運每次付費；求籤、擲茭、每日運勢、求字、借庫免費，只設每日防濫用上限。
 
 create extension if not exists pgcrypto;
 
@@ -61,9 +61,9 @@ insert into public.quota_rules (bucket, period, device_limit, ip_limit, price_se
   ('liunian', 'month', 0, 0, 880),     -- 流年大運：每次 RM8.8
   ('qian',    'day',  10, 60, null),   -- 求籤免費，每日防濫用上限
   ('jiaobei', 'day',  30, 150, null),  -- 擲茭免費，每日防濫用上限
-  ('daily',   'month', 2, 20, null),   -- 以下三項超次規則待用戶確認
-  ('qiuzi',   'month', 2, 20, null),
-  ('jieku',   'month', 2, 20, null);
+  ('daily',   'day',  20, 150, null),  -- 每日運勢、求字、借庫免費，每日防濫用上限
+  ('qiuzi',   'day',  10, 60, null),
+  ('jieku',   'day',  10, 60, null);
 insert into public.feature_buckets (feature, bucket) values
   ('bazi', 'chart'), ('ziwei', 'chart'), ('liunian', 'liunian'),
   ('qian', 'qian'), ('jiaobei', 'jiaobei'), ('daily', 'daily'), ('qiuzi', 'qiuzi'), ('jieku', 'jieku');

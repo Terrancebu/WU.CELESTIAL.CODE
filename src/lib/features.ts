@@ -8,8 +8,8 @@ export interface FeatureInfo {
   group: "chart" | "ritual";
   /** 第一階段已上線的功能 */
   ready: boolean;
-  /** free：免費；chart：與八字紫微共用免費次數，超過付費；paid：每次付費；limited：每月免費次數（規則待定） */
-  pricing: "free" | "chart" | "paid" | "limited";
+  /** free：免費（每日有防濫用上限）；chart：與八字紫微共用每月免費次數，超過付費；paid：每次付費 */
+  pricing: "free" | "chart" | "paid";
 }
 
 export const FEATURE_LIST: FeatureInfo[] = [
@@ -19,8 +19,8 @@ export const FEATURE_LIST: FeatureInfo[] = [
   { key: "daily", name: "每日運勢", href: "/daily", desc: "按生肖看今天，附一件小事可做", group: "chart", ready: false, pricing: "free" },
   { key: "qian", name: "求籤", href: "/qian", desc: "搖籤、擲茭確認、看籤詩白話", group: "ritual", ready: true, pricing: "free" },
   { key: "jiaobei", name: "茭杯", href: "/jiaobei", desc: "一件事，問可不可以", group: "ritual", ready: true, pricing: "free" },
-  { key: "qiuzi", name: "拿督公求字", href: "/qiuzi", desc: "上一炷香，求一個吉祥字", group: "ritual", ready: false, pricing: "limited" },
-  { key: "jieku", name: "財神爺借庫", href: "/jieku", desc: "寫一張借庫帖，許一個小承諾", group: "ritual", ready: false, pricing: "limited" },
+  { key: "qiuzi", name: "拿督公求字", href: "/qiuzi", desc: "上一炷香，求一個吉祥字", group: "ritual", ready: false, pricing: "free" },
+  { key: "jieku", name: "財神爺借庫", href: "/jieku", desc: "寫一張借庫帖，許一個小承諾", group: "ritual", ready: false, pricing: "free" },
 ];
 
 export function featureInfo(key: Feature): FeatureInfo {

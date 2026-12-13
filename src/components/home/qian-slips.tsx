@@ -24,11 +24,7 @@ export function QianSlips() {
           );
           return (
             <li key={f.key} className="flex min-w-0 justify-center">
-              {f.ready ? (
-                <Link href={f.href} className="group flex min-w-11 justify-center text-ink no-underline" aria-label={f.name}>{slip}</Link>
-              ) : (
-                <span className="flex min-w-11 justify-center" aria-label={`${f.name}（準備中）`} role="img">{slip}</span>
-              )}
+              <Link href={f.href} className="group flex min-w-11 justify-center text-ink no-underline" aria-label={f.ready ? f.name : `${f.name}（準備中）`}>{slip}</Link>
             </li>
           );
         })}

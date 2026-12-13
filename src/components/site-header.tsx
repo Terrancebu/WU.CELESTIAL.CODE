@@ -42,6 +42,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <Link href="/member" className="hidden min-h-11 items-center rounded-full border border-gold/60 px-5 text-sm text-sepia no-underline transition-colors hover:border-gold hover:text-ink md:inline-flex">會員</Link>
         <button
           ref={btn}
           type="button"
@@ -63,9 +64,12 @@ export function SiteHeader() {
             </li>
           ))}
           {FEATURE_LIST.filter((f) => !f.ready).map((f) => (
-            <li key={f.key} className="flex min-h-12 items-center justify-between border-b border-line text-muted">
-              {f.name}<span className="text-sm">準備中</span>
+            <li key={f.key}>
+              <Link className="flex min-h-12 items-center justify-between border-b border-line text-muted" href={f.href} onClick={() => setOpen(false)}>{f.name}<span className="text-sm">準備中</span></Link>
             </li>
+          ))}
+          {[["/member", "會員"], ["/me", "我的紀錄"], ["/login", "登入"]].map(([h, n]) => (
+            <li key={h}><Link className="flex min-h-12 items-center border-b border-line" href={h} onClick={() => setOpen(false)}>{n}</Link></li>
           ))}
         </ul>
       </nav>

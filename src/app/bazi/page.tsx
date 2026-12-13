@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BaziForm } from "@/components/bazi/bazi-form";
-import { SectionHead } from "@/components/section-head";
+import { PageHead } from "@/components/page/page-head";
 
 export const metadata: Metadata = {
   title: "八字排盤",
@@ -9,9 +9,8 @@ export const metadata: Metadata = {
 
 export default function BaziPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-6">
-      <SectionHead as="h1">八字排盤</SectionHead>
-      <p className="mt-2 mb-0 text-[15px]">填好出生資料，我們按出生地當年的時區換算，再排出年、月、日、時四柱。</p>
+    <div className="mx-auto max-w-2xl px-4 pt-8 md:pt-14">
+      <PageHead eyebrow="排盤" title="八字排盤">填好出生資料，我們按出生地當年的時區換算，再排出年、月、日、時四柱。</PageHead>
       <BaziForm />
     </div>
   );

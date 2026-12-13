@@ -10,11 +10,11 @@ fetch() { # family spec, weight, out
   [ -f ".font-cache/$3.ttf" ] || curl -fsS -o ".font-cache/$3.ttf" "$url"
 }
 fetch "Noto+Serif+TC" 900 serif-900
-fetch "Noto+Serif+TC" 700 serif-700
+fetch "Noto+Serif+TC" 600 serif-600
 fetch "Noto+Sans+TC" 400 sans-400
 fetch "Noto+Sans+TC" 700 sans-700
 npx tsx scripts/collect-chars.ts > .font-cache/chars.txt
-for f in serif-900 serif-700 sans-400 sans-700; do
+for f in serif-900 serif-600 sans-400 sans-700; do
   python3 -m fontTools.subset ".font-cache/$f.ttf" \
     --text-file=.font-cache/chars.txt --unicodes="U+0020-007E,U+00B7,U+2014,U+2026" \
     --flavor=woff2 --layout-features='*' --no-hinting --desubroutinize \

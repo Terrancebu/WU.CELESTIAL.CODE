@@ -10,9 +10,9 @@ export default function NotFound() {
         </g>
         <rect x="31" y="10" width="18" height="10" fill="#A8271D" transform="rotate(-12 40 35)" />
       </svg>
-      <h1 className="mt-4 font-serif text-3xl font-black">這條路走錯了</h1>
+      <h1 className="mt-4 font-serif text-3xl font-semibold tracking-[2px]">這條路走錯了</h1>
       <p className="mb-6">找不到這一頁，可能網址打錯了，或者這一頁已經搬走。</p>
-      <Link href="/" className="inline-flex min-h-12 items-center justify-center bg-cinnabar px-8 font-serif text-lg font-bold tracking-[4px] text-paper-2 no-underline">回首頁</Link>
+      <Link href="/" className="btn-primary px-10 no-underline">回首頁</Link>
     </div>
   );
 }

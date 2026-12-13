@@ -8,6 +8,7 @@ import { verifyTurnstile } from "@/server/http/turnstile";
 import { clientIpFromHeaders } from "@/server/quota/identity";
 import { consume, getRemaining, QuotaExceededError } from "@/server/quota/store";
 import { rollJiao } from "@/server/ritual/random";
+import { DEMO, DEMO_REMAINING } from "@/lib/demo";
 
 /** 擲茭：伺服器決定結果，成功才扣次 */
 export async function POST(req: Request) {
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   if (!(await verifyTurnstile(body?.turnstileToken, clientIpFromHeaders(await headers()))))
     return withSubjectCookie(apiError(403, "TURNSTILE", "安全驗證沒有通過，請重新勾選驗證再擲。"), s);
   const jiao = rollJiao();
+  if (DEMO) return withSubjectCookie(NextResponse.json({ jiao, jiaoText: JIAO_TEXT[jiao], readingId: null, remaining: DEMO_REMAINING, demo: true }), s);
   try {
     const pool = db();
     const r = await consume(pool, "jiaobei", s, randomUUID(), { jiao });

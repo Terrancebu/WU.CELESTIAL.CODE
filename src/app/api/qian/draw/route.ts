@@ -6,6 +6,8 @@ import { db } from "@/server/db/pool";
 import { apiError, getSubject, withSubjectCookie } from "@/server/http/subject";
 import { getRemaining, QuotaExceededError } from "@/server/quota/store";
 import { drawOnce, QianSessionError } from "@/server/ritual/qian";
+import { drawStick, rollJiao } from "@/server/ritual/random";
+import { DEMO, DEMO_REMAINING } from "@/lib/demo";
 
 const Body = z.object({ sessionId: z.uuid() });
 
@@ -13,6 +15,16 @@ export async function POST(req: Request) {
   const s = await getSubject();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return withSubjectCookie(apiError(400, "BAD_INPUT", "流程資料不對，請重新開始求籤。"), s);
+  if (DEMO) {
+    // 預覽模式不記流程：每次各自抽籤擲茭，聖茭就結束，不扣次
+    const number = drawStick(QIAN_SET.count);
+    const jiao = rollJiao();
+    const done = jiao === "sheng";
+    return withSubjectCookie(
+      NextResponse.json({ number, jiao, jiaoText: JIAO_TEXT[jiao], done, attemptNo: 1, charged: false, remaining: DEMO_REMAINING, poem: done ? getPoem(number) : null, set: QIAN_SET.name, source: SOURCE, demo: true }),
+      s,
+    );
+  }
   try {
     const pool = db();
     const r = await drawOnce(pool, s, parsed.data.sessionId);

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/bazi", "/qian", "/jiaobei", "/terms", "/privacy", "/refund", "/contact"].map((p) => ({
+  return ["", "/bazi", "/qian", "/jiaobei", "/member", "/terms", "/privacy", "/refund", "/contact"].map((p) => ({
     url: `${SITE}${p}`,
     changeFrequency: p === "" ? "daily" : "monthly",
     priority: p === "" ? 1 : 0.6,

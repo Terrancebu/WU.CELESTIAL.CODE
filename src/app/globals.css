@@ -105,7 +105,7 @@ summary::-webkit-details-marker { display: none; }
 }
 
 /* ── 動畫 ── */
-@keyframes ink-spread { from { opacity: 0; filter: blur(10px); transform: translateY(12px) scale(1.02); } to { opacity: 1; filter: blur(var(--blur, 0px)); transform: none; } }
+@keyframes ink-spread { from { opacity: 0; transform: translateY(14px) scale(1.02); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes char-in { from { opacity: 0; filter: blur(6px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
 @keyframes drift { from { transform: translateX(0); } to { transform: translateX(var(--drift, 24px)); } }
@@ -134,3 +134,10 @@ summary::-webkit-details-marker { display: none; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.slip-sway { transform-origin: 50% 0; animation: sway 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .slip-sway { animation: none !important; } }
+
+/* 墨跡字：邊緣略微毛糙，像毛筆寫在宣紙上 */
+.ink-text { filter: url(#ink-rough); }

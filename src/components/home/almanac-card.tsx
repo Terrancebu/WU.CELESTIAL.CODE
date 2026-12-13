@@ -2,28 +2,33 @@ import { io } from "next/cache";
 import { almanacFor } from "@/server/almanac";
 
 /** 今日黃曆：按吉隆坡日期計算，每次請求即時產生 */
-export async function AlmanacCard() {
+export async function AlmanacCard({ layout = "card" }: { layout?: "card" | "wide" } = {}) {
   await io();
   const a = almanacFor(new Date());
   const [, month = "", day = ""] = a.solarLabel.match(/(\d+)月(\d+)日/) ?? [];
+  const wide = layout === "wide";
   return (
-    <section aria-labelledby="almanac-h" className="rise self-start rounded-2xl bg-ink p-5 text-[#f3ecdf] shadow-[var(--shadow-lift)] md:p-6" style={{ animationDelay: "900ms" }}>
-      <h2 id="almanac-h" className="m-0 text-xs font-normal tracking-[6px] text-gold-soft">今日黃曆 · 吉隆坡時間</h2>
-      <div className="mt-3 flex items-center gap-4">
-        <p className="m-0 font-serif text-[52px] leading-none font-black" aria-label={a.solarLabel}>{day || a.solarLabel}</p>
-        <p className="m-0 text-sm leading-relaxed">
-          {month && <>{month} 月 · </>}{a.weekday}
-          <br />
-          <span className="font-serif text-base">農曆{a.lunarMonthDay}</span>
-        </p>
+    <section aria-labelledby="almanac-h" className={`reveal self-start rounded-2xl bg-ink p-5 text-[#f3ecdf] shadow-[var(--shadow-lift)] md:p-7 ${wide ? "md:grid md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)] md:items-center md:gap-10" : ""}`}>
+      <div>
+        <h2 id="almanac-h" className="m-0 text-xs font-normal tracking-[6px] text-gold-soft">今日黃曆 · 吉隆坡時間</h2>
+        <div className="mt-3 flex items-center gap-4">
+          <p className="m-0 font-serif text-[52px] leading-none font-black md:text-[64px]" aria-label={a.solarLabel}>{day || a.solarLabel}</p>
+          <p className="m-0 text-sm leading-relaxed">
+            {month && <>{month} 月 · </>}{a.weekday}
+            <br />
+            <span className="font-serif text-base">農曆{a.lunarMonthDay}</span>
+          </p>
+        </div>
       </div>
-      <p className="mt-3 mb-0 text-[13px] text-[#cfc5b3]">{a.ganzhi} · {a.zodiac}年 · 今日{a.chong}，煞{a.sha}</p>
-      <p className="m-0 text-[13px] text-[#cfc5b3]">{a.jieqiLine}</p>
-      <div className="mt-3 grid gap-1 text-sm">
-        <YiJi label="宜" items={a.yi} tone="text-[#ee9c8f]" />
-        <YiJi label="忌" items={a.ji} tone="text-[#b3a99a]" />
+      <div className={wide ? "md:border-l md:border-white/10 md:pl-10" : ""}>
+        <p className="mt-3 mb-0 text-[13px] text-[#cfc5b3] md:mt-0">{a.ganzhi} · {a.zodiac}年 · 今日{a.chong}，煞{a.sha}</p>
+        <p className="m-0 text-[13px] text-[#cfc5b3]">{a.jieqiLine}</p>
+        <div className="mt-3 grid gap-1 text-sm">
+          <YiJi label="宜" items={a.yi} tone="text-[#ee9c8f]" />
+          <YiJi label="忌" items={a.ji} tone="text-[#b3a99a]" />
+        </div>
       </div>
-      <p className="mt-4 mb-0 border-t border-white/15 pt-3 text-[15px]">{a.advice}</p>
+      <p className={`mt-4 mb-0 border-t border-white/15 pt-3 text-[15px] ${wide ? "md:mt-0 md:border-t-0 md:border-l md:border-white/10 md:pt-0 md:pl-10 md:font-serif md:text-lg md:leading-relaxed" : ""}`}>{a.advice}</p>
     </section>
   );
 }

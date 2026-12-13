@@ -8,12 +8,16 @@ export function InkLandscape({ className = "", wide = false }: { className?: str
         <linearGradient id={`inkA-${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a3530" stopOpacity=".28" /><stop offset="1" stopColor="#3a3530" stopOpacity="0" /></linearGradient>
         <linearGradient id={`inkB-${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a3530" stopOpacity=".16" /><stop offset="1" stopColor="#3a3530" stopOpacity="0" /></linearGradient>
         <linearGradient id={`inkC-${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a3530" stopOpacity=".08" /><stop offset="1" stopColor="#3a3530" stopOpacity="0" /></linearGradient>
-        <filter id={`inkSoft-${k}`}><feGaussianBlur stdDeviation={wide ? 3 : 1.6} /></filter>
+        <filter id={`inkSoft-${k}`} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency={wide ? ".012 .04" : ".03 .08"} numOctaves="3" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale={wide ? 18 : 8} result="d" />
+          <feGaussianBlur in="d" stdDeviation={wide ? 2.2 : 1.2} />
+        </filter>
       </defs>
       {wide ? (
         <>
           <g className="parallax-slow"><path className="ink-layer" style={{ animationDelay: "0ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkC-${k})`} d="M0 300 C120 220 220 150 330 200 C420 240 470 110 560 90 C650 70 700 190 800 180 C920 160 980 70 1100 60 C1220 50 1320 140 1440 120 V640 H0z" /></g>
-          <circle className="ink-layer" style={{ animationDelay: "300ms" }} cx="770" cy="96" r="40" fill="#a8271d" opacity=".82" />
+          <circle className="ink-layer" style={{ animationDelay: "300ms" }} cx="1330" cy="70" r="34" fill="#a8271d" opacity=".82" />
           <path className="ink-layer" style={{ animationDelay: "250ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkB-${k})`} d="M0 420 C100 370 200 330 300 360 C400 390 470 300 580 320 C690 340 760 410 880 390 C1000 370 1080 290 1200 310 C1300 330 1380 370 1440 350 V640 H0z" />
           <path className="ink-layer" style={{ animationDelay: "500ms" }} filter={`url(#inkSoft-${k})`} fill={`url(#inkA-${k})`} d="M0 560 C140 500 260 490 400 520 C540 550 640 490 780 500 C920 510 1040 540 1180 510 C1300 490 1380 500 1440 520 V640 H0z" />
           <g className="drift" fill="none" stroke="#b9a98c" strokeWidth="1.3" opacity=".7">

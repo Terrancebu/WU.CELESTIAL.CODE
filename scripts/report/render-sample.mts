@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 import { BIRTHPLACES } from "@/server/astro/birthplace";
 import { buildReportData } from "@/server/report/build";
 import { renderReportHtml } from "@/server/report/template";
-import * as text from "./sample-reading.ts";
+import * as text from "./sample-reading.js";
 
 // 樣稿：巴生的經度比州首府莎阿南更西，暫時在這裡補一個城市點；正式版待出生地細分到城市後移除
 if (!BIRTHPLACES.some((b) => b.code === "klang")) BIRTHPLACES.push({ code: "klang", name: "巴生", tz: "Asia/Kuala_Lumpur", longitude: 101.45 });

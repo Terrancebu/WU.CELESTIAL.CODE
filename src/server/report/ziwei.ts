@@ -1,4 +1,5 @@
 import { astro } from "iztro";
+import { Lunar } from "lunar-typescript";
 
 /**
  * 紫微斗數排盤（iztro，繁體輸出）。
@@ -36,6 +37,10 @@ export interface ZwChart {
   bodyBranch: string;
   zodiac: string;
   palaces: ZwPalace[];
+  /** 十二個大限，各自的宮干四化（祿權科忌）與落宮 */
+  decades: { index: number; range: [number, number]; palace: string; stemBranch: string; mutagen: { star: string; palace: string }[] }[];
+  /** 指定年份的十二個農曆月：流月命宮與流月四化 */
+  months: { month: number; solar: string; stemBranch: string; palace: string; mutagen: { star: string; palace: string }[] }[];
   /** 指定年份的運限 */
   horoscope: {
     year: number;
@@ -48,6 +53,8 @@ export interface ZwChart {
 const hourIndex = (hour: number) => (hour === 23 ? 12 : Math.floor((hour + 1) / 2));
 const star = (s: { name: string; brightness?: string; mutagen?: string }): ZwStar => ({ name: s.name, brightness: s.brightness ?? "", mutagen: s.mutagen ?? "" });
 
+const palaceName = (n: string) => (n === "命宮" ? "命宮" : n + "宮");
+
 export function computeZiwei(
   wall: { year: number; month: number; day: number; hour: number },
   gender: "male" | "female",
@@ -55,7 +62,37 @@ export function computeZiwei(
 ): ZwChart {
   const a = astro.bySolar(`${wall.year}-${wall.month}-${wall.day}`, hourIndex(wall.hour), gender === "male" ? "男" : "女", true, "zh-TW");
   const h = a.horoscope(`${horoscopeYear}-7-1`);
+  const whereIs = (star: string) => {
+    const p = a.palaces.find((q) => [...q.majorStars, ...q.minorStars].some((s) => s.name === star));
+    return p ? palaceName(p.name) : "—";
+  };
+  const decades = a.palaces
+    .map((p) => {
+      const y = wall.year + p.decadal.range[0];
+      const hd = a.horoscope(`${y}-7-1`);
+      return {
+        index: p.index,
+        range: p.decadal.range,
+        palace: palaceName(p.name),
+        stemBranch: p.heavenlyStem + p.earthlyBranch,
+        mutagen: hd.decadal.mutagen.map((s) => ({ star: s, palace: whereIs(s) })),
+      };
+    })
+    .sort((x, y) => x.range[0] - y.range[0]);
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const s = Lunar.fromYmd(horoscopeYear, i + 1, 5).getSolar();
+    const hm = a.horoscope(`${s.getYear()}-${s.getMonth()}-${s.getDay()}`);
+    return {
+      month: i + 1,
+      solar: `${s.getMonth()}月`,
+      stemBranch: hm.monthly.heavenlyStem + hm.monthly.earthlyBranch,
+      palace: palaceName(a.palaces[hm.monthly.index].name),
+      mutagen: hm.monthly.mutagen.map((st) => ({ star: st, palace: whereIs(st) })),
+    };
+  });
   return {
+    decades,
+    months,
     lunarDate: a.lunarDate,
     chineseDate: a.chineseDate,
     timeLabel: a.time,
